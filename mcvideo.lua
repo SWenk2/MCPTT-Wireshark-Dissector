@@ -67,44 +67,48 @@ local mcvideo_0 = Proto("mcvideo_0", "Mission Critical Video Protocol Transmissi
 local mcvideo_1 = Proto("mcvideo_1", "Mission Critical Video Protocol Transmission Control (1 type)")
 local mcvideo_2 = Proto("mcvideo_2", "Mission Critical Video Protocol Transmission Control (2 type)")
 
--- 3GPP TS 24.581 version 15 Release 15
+-- 3GPP TS 24.581 version 18.5.0 Release 18
 -- Table 9.2.3.1-1: Transmission control specific data fields
 local field_codes = {
-    [0] = "Transmission Priority",
-    [1] = "Duration",
-    [2] = "Reject Cause",
-    [3] = "Queue Info",
-    [4] = "Granted Party's Identity",
-    [5] = "Permission to Request the Transmission",
-    [6] = "User ID",
-    [7] = "Queue Size",
-    [8] = "Message Sequence-Number",
-    [9] = "Queued User ID",
+     [0] = "Transmission Priority",
+     [1] = "Duration",
+     [2] = "Reject Cause",
+     [3] = "Queue Info",
+     [4] = "User Id Transmitting",
+     [5] = "Permission to Request the Transmission",
+     [6] = "User ID",
+     [7] = "Queue Size",
+     [8] = "Message Sequence-Number",
+     [9] = "Queued User ID",
     [10] = "Source",
     [11] = "Track Info",
     [12] = "Message Type",
-    [13] = "Transmission Indicator",	
-	[14] = "SSRC",
+    [13] = "Transmission Indicator",
+	[14] = "Audio SSRC",
 	[15] = "Result",
 	[16] = "Message Name",
 	[17] = "Overriding ID",
 	[18] = "Overridden ID",
-	[19] = "Reception Priority",	
+	[19] = "Reception Priority",
+	[20] = "MCVideo Group identity",
+	[21] = "Functional Alias ID",
+	[22] = "Reception Mode",
+	[23] = "Video SSRC transmitting user"
 }
 
--- 3GPP TS 24.581 version 15 Release 15
+-- 3GPP TS 24.581 version 18.5.0 Release 18
 -- Table 9.2.2.1-1: Transmission control specific messages sent by the transmission participant
 local type_codes_0 = {
     [0] = "Transmission Request",
     [2] = "Transmission Release",
     [3] = "Queue Position Request",
     [4] = "Receive Media Request",
-    [5] = "Transmission Cancel Request",
+    [5] = "Void",
     [7] = "Remote Transmission Request",
     [8] = "Remote Transmission Cancel Request"
 }
 
--- 3GPP TS 24.581 version 15 Release 15
+-- 3GPP TS 24.581 version 18.5.0 Release 18
 -- Table 9.2.2.1-2: Transmission control specific messages sent by the transmission control server
 local type_codes_1 = {
     [0] = "Transmission Granted",
@@ -116,7 +120,7 @@ local type_codes_1 = {
     [6] = "Media transmission notification",
 	[7] = "Receive media response",
 	[8] = "Media reception notification",
-	[9] = "Transmission cancel response",
+	[9] = "Void",
 	[10] = "Transmission cancel request notify",
 	[11] = "Remote Transmission response",
 	[12] = "Remote Transmission cancel response",
@@ -125,8 +129,8 @@ local type_codes_1 = {
 	[15] = "Transmission idle"
 }
 
--- 3GPP TS 24.581 version 15 Release 15
--- Table 9.2.2.1-3: Transmission control specific messages sent by both the transmission control server and transmission control participant
+-- 3GPP TS 24.581 version 18.5.0 Release 18
+-- Table 9.2.2.1-3: Transmission control specific messages sent by both the transmission control server and transmission control participant
 local type_codes_2 = {
     [0] = "Transmission end request",
     [1] = "Transmission end response",
@@ -140,12 +144,12 @@ local ack_code = {
     [1] = "ACK Required",
 }
 
--- Table 8.2.3.12-1: Source field coding
+-- Table 9.2.3.12-1: Source field coding
 local source_code = {
     [0] = "Transmission Participant",
-    [1] = "Participating MCPTT Function",
-    [2] = "Controlling MCPTT Function",
-    [3] = "Non-Controlling MCPTT Function"
+    [1] = "Participating MCVideo Function",
+    [2] = "Controlling MCVideo Function",
+    [3] = "Non-Controlling MCVideo Function"
 }
 
 -- 9.2.6.2	Rejection cause codes and rejection cause phrase
@@ -160,23 +164,23 @@ local reject_cause = {
 }
 
 -- MCVIDEO_0
-local pf_type_0			= ProtoField.new ("Message type", "mcvideo_0.type", ftypes.UINT8, type_codes_0, base.DEC, 0x0F)
-local pf_ackreq_0       = ProtoField.new ("ACK Requirement", "mcvideo_0.ackreq", ftypes.UINT8, ack_code, base.DEC, 0x10)
+local pf_type_0          = ProtoField.new ("Message type", "mcvideo_0.type", ftypes.UINT8, type_codes_0, base.DEC, 0x0F)
+local pf_ackreq_0        = ProtoField.new ("ACK Requirement", "mcvideo_0.ackreq", ftypes.UINT8, ack_code, base.DEC, 0x10)
 
-local pf_txprio_0		= ProtoField.uint16 ("mcvideo_0.txprio", "Transmission Priority", base.DEC)
-local pf_duration_0     = ProtoField.uint16 ("mcvideo_0.duration", "Duration (s)", base.DEC)
-local pf_reject_cause_0 = ProtoField.new ("Reject Cause", "mcvideo_0.rejcause", ftypes.UINT16, reject_cause, base.DEC)
-local pf_reject_phrase_0= ProtoField.new ("Reject Phrase", "mcvideo_0.rejphrase", ftypes.STRING)
-local pf_queue_info_0   = ProtoField.uint16 ("mcvideo_0.queue", "Queue place", base.DEC)
-local pf_queue_unknown_0= ProtoField.new ("Queue place not kwnown", "mcvideo_0.queue_unknown", ftypes.STRING)
-local pf_queue_prio_0   = ProtoField.uint16 ("mcvideo_0.queueprio", "Queue Priority", base.DEC)
-local pf_granted_id_0   = ProtoField.new ("Granted Party's Identity", "mcvideo_0.grantedid", ftypes.STRING)
-local pf_req_perm_0     = ProtoField.bool ("mcvideo_0.reqperm", "Permission to Request the Transmission")
-local pf_user_id_0      = ProtoField.new ("User ID", "mcvideo_0.userid", ftypes.STRING)
-local pf_queue_size_0   = ProtoField.uint16 ("mcvideo_0.queuesize", "Queue Size", base.DEC)
-local pf_sequence_0     = ProtoField.uint16 ("mcvideo_0.sequence", "Sequence Number", base.DEC)
-local pf_queued_id_0    = ProtoField.new ("Queued User ID", "mcvideo_0.queuedid", ftypes.STRING)
-local pf_source_0       = ProtoField.new ("Source", "mcvideo_0.source", ftypes.UINT16, source_code, base.DEC)
+local pf_txprio_0        = ProtoField.uint16 ("mcvideo_0.txprio", "Transmission Priority", base.DEC)
+local pf_duration_0      = ProtoField.uint16 ("mcvideo_0.duration", "Duration (s)", base.DEC)
+local pf_reject_cause_0  = ProtoField.new ("Reject Cause", "mcvideo_0.rejcause", ftypes.UINT16, reject_cause, base.DEC)
+local pf_reject_phrase_0 = ProtoField.new ("Reject Phrase", "mcvideo_0.rejphrase", ftypes.STRING)
+local pf_queue_info_0    = ProtoField.uint16 ("mcvideo_0.queue", "Queue place", base.DEC)
+local pf_queue_unknown_0 = ProtoField.new ("Queue place not kwnown", "mcvideo_0.queue_unknown", ftypes.STRING)
+local pf_queue_prio_0    = ProtoField.uint16 ("mcvideo_0.queueprio", "Queue Priority", base.DEC)
+local pf_granted_id_0    = ProtoField.new ("User Id Transmitting", "mcvideo_0.grantedid", ftypes.STRING)
+local pf_req_perm_0      = ProtoField.bool ("mcvideo_0.reqperm", "Permission to Request the Transmission")
+local pf_user_id_0       = ProtoField.new ("User ID", "mcvideo_0.userid", ftypes.STRING)
+local pf_queue_size_0    = ProtoField.uint16 ("mcvideo_0.queuesize", "Queue Size", base.DEC)
+local pf_sequence_0      = ProtoField.uint16 ("mcvideo_0.sequence", "Sequence Number", base.DEC)
+local pf_queued_id_0     = ProtoField.new ("Queued User ID", "mcvideo_0.queuedid", ftypes.STRING)
+local pf_source_0        = ProtoField.new ("Source", "mcvideo_0.source", ftypes.UINT16, source_code, base.DEC)
 
 local pf_msg_type_0       = ProtoField.new ("Message ACK type", "mcvideo_0.acktype", ftypes.UINT16, type_codes_0, base.DEC, 0x0700)
 local pf_indicators_0     = ProtoField.new ("Transmission Indicator", "mcvideo_0.indicator", ftypes.UINT16, nil, base.HEX)
@@ -185,25 +189,25 @@ local pf_ind_broad_0      = ProtoField.new ("Broadcast Group", "mcvideo_0.broadc
 local pf_ind_sys_0        = ProtoField.new ("System", "mcvideo_0.system", ftypes.UINT16, nil, base.DEC, 0x2000)
 local pf_ind_emerg_0      = ProtoField.new ("Emergency", "mcvideo_0.emergency", ftypes.UINT16, nil, base.DEC, 0x1000)
 local pf_ind_immin_0      = ProtoField.new ("Imminent Peril", "mcvideo_0.imm_peril", ftypes.UINT16, nil, base.DEC, 0x0800)
-local pf_ssrc_0			= ProtoField.uint32 ("mcvideo_0.ssrc", "SSRC", base.DEC)
-local pf_result_0			= ProtoField.bool ("mcvideo_0.result", "Result")
-local pf_msg_name_0		= ProtoField.new ("Message name", "mcvideo_0.msgname", ftypes.STRING)
+local pf_ssrc_0           = ProtoField.uint32 ("mcvideo_0.ssrc", "SSRC", base.DEC)
+local pf_result_0         = ProtoField.bool ("mcvideo_0.result", "Result")
+local pf_msg_name_0       = ProtoField.new ("Message name", "mcvideo_0.msgname", ftypes.STRING)
 --	[17] = "Overriding ID",
 --	[18] = "Overridden ID",
-local pf_rxprio_0		= ProtoField.uint16 ("mcvideo_0.rxprio", "Reception Priority", base.DEC)
+local pf_rxprio_0         = ProtoField.uint16 ("mcvideo_0.rxprio", "Reception Priority", base.DEC)
 
 -- MCVIDEO_1
-local pf_type_1			= ProtoField.new ("Message type", "mcvideo_1.type", ftypes.UINT8, type_codes_1, base.DEC, 0x0F)
-local pf_ackreq_1        = ProtoField.new ("ACK Requirement", "mcvideo_1.ackreq", ftypes.UINT8, ack_code, base.DEC, 0x10)
+local pf_type_1           = ProtoField.new ("Message type", "mcvideo_1.type", ftypes.UINT8, type_codes_1, base.DEC, 0x0F)
+local pf_ackreq_1         = ProtoField.new ("ACK Requirement", "mcvideo_1.ackreq", ftypes.UINT8, ack_code, base.DEC, 0x10)
 
-local pf_txprio_1			= ProtoField.uint16 ("mcvideo_1.txprio", "Transmission Priority", base.DEC)
+local pf_txprio_1         = ProtoField.uint16 ("mcvideo_1.txprio", "Transmission Priority", base.DEC)
 local pf_duration_1       = ProtoField.uint16 ("mcvideo_1.duration", "Duration (s)", base.DEC)
 local pf_reject_cause_1   = ProtoField.new ("Reject Cause", "mcvideo_1.rejcause", ftypes.UINT16, reject_cause, base.DEC)
 local pf_reject_phrase_1  = ProtoField.new ("Reject Phrase", "mcvideo_1.rejphrase", ftypes.STRING)
 local pf_queue_info_1     = ProtoField.uint16 ("mcvideo_1.queue", "Queue place", base.DEC)
 local pf_queue_unknown_1  = ProtoField.new ("Queue place not kwnown", "mcvideo_1.queue_unknown", ftypes.STRING)
 local pf_queue_prio_1     = ProtoField.uint16 ("mcvideo_1.queueprio", "Queue Priority", base.DEC)
-local pf_granted_id_1     = ProtoField.new ("Granted Party's Identity", "mcvideo_1.grantedid", ftypes.STRING)
+local pf_granted_id_1     = ProtoField.new ("User Id Transmitting", "mcvideo_1.grantedid", ftypes.STRING)
 local pf_req_perm_1       = ProtoField.bool ("mcvideo_1.reqperm", "Permission to Request the Transmission")
 local pf_user_id_1        = ProtoField.new ("User ID", "mcvideo_1.userid", ftypes.STRING)
 local pf_queue_size_1     = ProtoField.uint16 ("mcvideo_1.queuesize", "Queue Size", base.DEC)
@@ -218,25 +222,27 @@ local pf_ind_broad_1      = ProtoField.new ("Broadcast Group", "mcvideo_1.broadc
 local pf_ind_sys_1        = ProtoField.new ("System", "mcvideo_1.system", ftypes.UINT16, nil, base.DEC, 0x2000)
 local pf_ind_emerg_1      = ProtoField.new ("Emergency", "mcvideo_1.emergency", ftypes.UINT16, nil, base.DEC, 0x1000)
 local pf_ind_immin_1      = ProtoField.new ("Imminent Peril", "mcvideo_1.imm_peril", ftypes.UINT16, nil, base.DEC, 0x0800)
-local pf_ssrc_1			= ProtoField.uint32 ("mcvideo_1.ssrc", "SSRC", base.DEC)
-local pf_result_1			= ProtoField.bool ("mcvideo_1.result", "Result")
-local pf_msg_name_1		= ProtoField.new ("Message name", "mcvideo_1.msgname", ftypes.STRING)
+local pf_audio_ssrc_1     = ProtoField.uint32 ("mcvideo_1.audiossrc", "Audio SSRC", base.DEC)
+local pf_result_1         = ProtoField.bool ("mcvideo_1.result", "Result")
+local pf_msg_name_1       = ProtoField.new ("Message name", "mcvideo_1.msgname", ftypes.STRING)
 --	[17] = "Overriding ID",
 --	[18] = "Overridden ID",
-local pf_rxprio_1		= ProtoField.uint16 ("mcvideo_1.rxprio", "Reception Priority", base.DEC)
+local pf_rxprio_1         = ProtoField.uint16 ("mcvideo_1.rxprio", "Reception Priority", base.DEC)
+local pf_video_ssrc_1     = ProtoField.uint32 ("mcvideo_1.videossrc", "Video SSRC transmitting user", base.DEC)
+
 -- MCVIDEO_2
 
-local pf_type_2			= ProtoField.new ("Message type", "mcvideo_2.type", ftypes.UINT8, type_codes_2, base.DEC, 0x0F)
+local pf_type_2           = ProtoField.new ("Message type", "mcvideo_2.type", ftypes.UINT8, type_codes_2, base.DEC, 0x0F)
 local pf_ackreq_2         = ProtoField.new ("ACK Requirement", "mcvideo_2.ackreq", ftypes.UINT8, ack_code, base.DEC, 0x10)
 
-local pf_txprio_2			= ProtoField.uint16 ("mcvideo_2.txprio", "Transmission Priority", base.DEC)
+local pf_txprio_2         = ProtoField.uint16 ("mcvideo_2.txprio", "Transmission Priority", base.DEC)
 local pf_duration_2       = ProtoField.uint16 ("mcvideo_2.duration", "Duration (s)", base.DEC)
 local pf_reject_cause_2   = ProtoField.new ("Reject Cause", "mcvideo_2.rejcause", ftypes.UINT16, reject_cause, base.DEC)
 local pf_reject_phrase_2  = ProtoField.new ("Reject Phrase", "mcvideo_2.rejphrase", ftypes.STRING)
 local pf_queue_info_2     = ProtoField.uint16 ("mcvideo_2.queue", "Queue place", base.DEC)
 local pf_queue_unknown_2  = ProtoField.new ("Queue place not kwnown", "mcvideo_2.queue_unknown", ftypes.STRING)
 local pf_queue_prio_2     = ProtoField.uint16 ("mcvideo_2.queueprio", "Queue Priority", base.DEC)
-local pf_granted_id_2     = ProtoField.new ("Granted Party's Identity", "mcvideo_2.grantedid", ftypes.STRING)
+local pf_granted_id_2     = ProtoField.new ("User Id Transmitting", "mcvideo_2.grantedid", ftypes.STRING)
 local pf_req_perm_2       = ProtoField.bool ("mcvideo_2.reqperm", "Permission to Request the Transmission")
 local pf_user_id_2        = ProtoField.new ("User ID", "mcvideo_2.userid", ftypes.STRING)
 local pf_queue_size_2     = ProtoField.uint16 ("mcvideo_2.queuesize", "Queue Size", base.DEC)
@@ -251,19 +257,14 @@ local pf_ind_broad_2      = ProtoField.new ("Broadcast Group", "mcvideo_2.broadc
 local pf_ind_sys_2        = ProtoField.new ("System", "mcvideo_2.system", ftypes.UINT16, nil, base.DEC, 0x2000)
 local pf_ind_emerg_2      = ProtoField.new ("Emergency", "mcvideo_2.emergency", ftypes.UINT16, nil, base.DEC, 0x1000)
 local pf_ind_immin_2      = ProtoField.new ("Imminent Peril", "mcvideo_2.imm_peril", ftypes.UINT16, nil, base.DEC, 0x0800)
-local pf_ssrc_2			= ProtoField.uint32 ("mcvideo_2.ssrc", "SSRC", base.DEC)
-local pf_result_2			= ProtoField.bool ("mcvideo_2.result", "Result")
-local pf_msg_name_2		= ProtoField.new ("Message name", "mcvideo_2.msgname", ftypes.STRING)
+local pf_ssrc_2           = ProtoField.uint32 ("mcvideo_2.ssrc", "SSRC", base.DEC)
+local pf_result_2         = ProtoField.bool ("mcvideo_2.result", "Result")
+local pf_msg_name_2       = ProtoField.new ("Message name", "mcvideo_2.msgname", ftypes.STRING)
 --	[17] = "Overriding ID",
 --	[18] = "Overridden ID",
-local pf_rxprio_2		= ProtoField.uint16 ("mcvideo_2.rxprio", "Reception Priority", base.DEC)
+local pf_rxprio_2         = ProtoField.uint16 ("mcvideo_2.rxprio", "Reception Priority", base.DEC)
 
-
-
-
-local pf_debug          = ProtoField.uint16 ("mcptt.debug", "Debug", base.DEC)
-
-	
+local pf_debug            = ProtoField.uint16 ("mcptt.debug", "Debug", base.DEC)
 
 
 mcvideo_0.fields = {
@@ -325,12 +326,14 @@ mcvideo_1.fields = {
 	pf_ind_sys_1,
 	pf_ind_emerg_1,
 	pf_ind_immin_1,
-	pf_ssrc_1,
+	pf_audio_ssrc_1,
 	pf_result_1,
 	pf_msg_name_1,
 --	[17] = "Overriding ID",
 --	[18] = "Overridden ID",
-	pf_rxprio_1
+	pf_rxprio_1,
+	pf_field23_1,
+	pf_video_ssrc_1
 }
 
 mcvideo_2.fields = {
@@ -509,13 +512,13 @@ function mcvideo_0.dissector(tvbuf,pktinfo,root)
             tree:add(pf_queue_prio_0, tvbuf:range(pos,1))
             pos = pos +1
 
-        elseif field_name == "Granted Party's Identity" then
-            dprint2("============Granted Party's Identity")
+        elseif field_name == "User Id Transmitting" then
+            dprint2("============User Id Transmitting")
             -- Get the field length (8 bits)
             local field_len = tvbuf:range(pos,1):le_uint()
             pos = pos +1
 
-            -- Add the Granted Party's Identity to the tree
+            -- Add the User Id Transmitting to the tree
             local field_start = pos
             tree:add(pf_granted_id_0, tvbuf:range(pos,field_len))
             pos = pos + field_len
@@ -621,8 +624,8 @@ function mcvideo_0.dissector(tvbuf,pktinfo,root)
             -- Consume the possible padding
             pos = pos + field_padding(pos, field_start, 2)
 		
-		elseif field_name == "SSRC" then
-			dprint2("============SSRC")
+		elseif field_name == "Audio SSRC" then
+			dprint2("============Audio SSRC")
 			-- Get the field length (8 bits) (it should be always 6)
 			local field_len = tvbuf:range(pos,1):le_uint()
 			pos = pos +1
@@ -661,8 +664,42 @@ function mcvideo_0.dissector(tvbuf,pktinfo,root)
             -- Table 9.2.3.19-1: Reception Priority field coding
             -- Add the Transmission priority to the tree
             tree:add(pf_rxprio_0, tvbuf:range(pos,1))
-
             pos = pos + field_len
+
+       elseif field_name == "MCVideo Group identity" then
+            dprint2("============", field_name)
+            local field_len = tvbuf:range(pos,1):le_uint()
+            pos = pos +1
+            local field_start = pos
+            tree:add(pf_user_id_1, tvbuf:range(pos,field_len))
+            pos = pos + field_len
+            -- Consume the possible padding
+            pos = pos + field_padding(pos, field_start, 2)
+
+		elseif field_name == "Functional Alias ID" then
+            dprint2("============", field_name)
+            local field_len = tvbuf:range(pos,1):le_uint()
+            pos = pos +1
+            local field_start = pos
+            tree:add(pf_user_id_1, tvbuf:range(pos,field_len))
+            pos = pos + field_len
+            -- Consume the possible padding
+            pos = pos + field_padding(pos, field_start, 2)
+
+		elseif field_name == "Reception Mode" then
+			dprint2("============", field_name)
+			local field_len = tvbuf:range(pos,1):le_uint()
+			pos = pos +1
+			tree:add(pf_result_1, tvbuf:range(pos,field_len))
+            pos = pos + field_len
+
+		elseif field_name == "Video SSRC transmitting user" then
+			dprint2("============", field_name)
+			local field_len = tvbuf:range(pos,1):le_uint()
+			pos = pos +1
+			tree:add(pf_video_ssrc_1, tvbuf:range(pos,4))
+            pos = pos + field_len
+
 		end
         pktlen_remaining = pktlen - pos
 
@@ -758,7 +795,7 @@ function mcvideo_1.dissector(tvbuf,pktinfo,root)
             -- Table 8.2.3.4-1: Reject Cause field coding
             -- Add the Reject Cause bits to the tree
             if type_1().value == 4 then
-                tree:add(pf_revoke_cause_1, tvbuf:range(pos,2))
+                --tree:add(pf_revoke_cause_1, tvbuf:range(pos,2))
             elseif type_1().value == 1 then
                 tree:add(pf_reject_cause_1, tvbuf:range(pos,2))
             end
@@ -799,13 +836,13 @@ function mcvideo_1.dissector(tvbuf,pktinfo,root)
             tree:add(pf_queue_prio_1, tvbuf:range(pos,1))
             pos = pos +1
 
-        elseif field_name == "Granted Party's Identity" then
-            dprint2("============Granted Party's Identity")
+        elseif field_name == "User Id Transmitting" then
+            dprint2("============User Id Transmitting")
             -- Get the field length (8 bits)
             local field_len = tvbuf:range(pos,1):le_uint()
             pos = pos +1
 
-            -- Add the Granted Party's Identity to the tree
+            -- Add the User Id Transmitting to the tree
             local field_start = pos
             tree:add(pf_granted_id_1, tvbuf:range(pos,field_len))
             pos = pos + field_len
@@ -911,14 +948,14 @@ function mcvideo_1.dissector(tvbuf,pktinfo,root)
             -- Consume the possible padding
             pos = pos + field_padding(pos, field_start, 2)
 
-		elseif field_name == "SSRC" then
-			dprint2("============SSRC")
+		elseif field_name == "Audio SSRC" then
+			dprint2("============Audio SSRC")
 			-- Get the field length (8 bits) (it should be always 6)
 			local field_len = tvbuf:range(pos,1):le_uint()
 			pos = pos +1
 			
 			-- Add the SSRC to the tree (only 32 bits, the other 16 are spare) 
-			tree:add(pf_ssrc_1, tvbuf:range(pos,4))
+			tree:add(pf_audio_ssrc_1, tvbuf:range(pos,4))
             pos = pos + field_len
 		
 		elseif field_name == "Result" then
@@ -951,13 +988,47 @@ function mcvideo_1.dissector(tvbuf,pktinfo,root)
             -- Table 9.2.3.19-1: Reception Priority field coding
             -- Add the Transmission priority to the tree
             tree:add(pf_rxprio_1, tvbuf:range(pos,1))
-
             pos = pos + field_len
+		
+		elseif field_name == "MCVideo Group identity" then
+            dprint2("============", field_name)
+            local field_len = tvbuf:range(pos,1):le_uint()
+            pos = pos +1
+            local field_start = pos
+            tree:add(pf_user_id_1, tvbuf:range(pos,field_len))
+            pos = pos + field_len
+            -- Consume the possible padding
+            pos = pos + field_padding(pos, field_start, 2)
+
+		elseif field_name == "Functional Alias ID" then
+            dprint2("============", field_name)
+            local field_len = tvbuf:range(pos,1):le_uint()
+            pos = pos +1
+            local field_start = pos
+            tree:add(pf_user_id_1, tvbuf:range(pos,field_len))
+            pos = pos + field_len
+            -- Consume the possible padding
+            pos = pos + field_padding(pos, field_start, 2)
+
+		elseif field_name == "Reception Mode" then
+			dprint2("============", field_name)
+			local field_len = tvbuf:range(pos,1):le_uint()
+			pos = pos +1
+			tree:add(pf_result_1, tvbuf:range(pos,field_len))
+            pos = pos + field_len
+
+		elseif field_name == "Video SSRC transmitting user" then
+			dprint2("============", field_name)
+			local field_len = tvbuf:range(pos,1):le_uint()
+			pos = pos +1
+			tree:add(pf_video_ssrc_1, tvbuf:range(pos,4))
+            pos = pos + field_len
+
 		end
+
         pktlen_remaining = pktlen - pos
 
     end
-
 
     dprint2("mcvideo_1.dissector returning",pos)
 
@@ -1084,13 +1155,13 @@ function mcvideo_2.dissector(tvbuf,pktinfo,root)
             tree:add(pf_queue_prio_2, tvbuf:range(pos,1))
             pos = pos +1
 
-        elseif field_name == "Granted Party's Identity" then
-            dprint2("============Granted Party's Identity")
+        elseif field_name == "User Id Transmitting" then
+            dprint2("============User Id Transmitting")
             -- Get the field length (8 bits)
             local field_len = tvbuf:range(pos,1):le_uint()
             pos = pos +1
 
-            -- Add the Granted Party's Identity to the tree
+            -- Add the User Id Transmitting to the tree
             local field_start = pos
             tree:add(pf_granted_id_2, tvbuf:range(pos,field_len))
             pos = pos + field_len
@@ -1196,8 +1267,8 @@ function mcvideo_2.dissector(tvbuf,pktinfo,root)
             -- Consume the possible padding
             pos = pos + field_padding(pos, field_start, 2)
 		
-		elseif field_name == "SSRC" then
-			dprint2("============SSRC")
+		elseif field_name == "Audio SSRC" then
+			dprint2("============Audio SSRC")
 			-- Get the field length (8 bits) (it should be always 6)
 			local field_len = tvbuf:range(pos,1):le_uint()
 			pos = pos +1
@@ -1236,8 +1307,42 @@ function mcvideo_2.dissector(tvbuf,pktinfo,root)
             -- Table 9.2.3.19-1: Reception Priority field coding
             -- Add the Transmission priority to the tree
             tree:add(pf_rxprio_2, tvbuf:range(pos,1))
-
             pos = pos + field_len
+
+        elseif field_name == "MCVideo Group identity" then
+            dprint2("============", field_name)
+            local field_len = tvbuf:range(pos,1):le_uint()
+            pos = pos +1
+            local field_start = pos
+            tree:add(pf_user_id_1, tvbuf:range(pos,field_len))
+            pos = pos + field_len
+            -- Consume the possible padding
+            pos = pos + field_padding(pos, field_start, 2)
+
+		elseif field_name == "Functional Alias ID" then
+            dprint2("============", field_name)
+            local field_len = tvbuf:range(pos,1):le_uint()
+            pos = pos +1
+            local field_start = pos
+            tree:add(pf_user_id_1, tvbuf:range(pos,field_len))
+            pos = pos + field_len
+            -- Consume the possible padding
+            pos = pos + field_padding(pos, field_start, 2)
+
+		elseif field_name == "Reception Mode" then
+			dprint2("============", field_name)
+			local field_len = tvbuf:range(pos,1):le_uint()
+			pos = pos +1
+			tree:add(pf_result_1, tvbuf:range(pos,field_len))
+            pos = pos + field_len
+
+		elseif field_name == "Video SSRC transmitting user" then
+			dprint2("============", field_name)
+			local field_len = tvbuf:range(pos,1):le_uint()
+			pos = pos +1
+			tree:add(pf_video_ssrc_1, tvbuf:range(pos,4))
+            pos = pos + field_len
+
 		end
 
         pktlen_remaining = pktlen - pos

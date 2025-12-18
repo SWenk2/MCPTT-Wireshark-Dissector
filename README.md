@@ -1,4 +1,4 @@
-# MCX (MCPTT, MCVideo, MCData) Wireshark-Dissector
+# MCX MCVideo Wireshark-Dissector
 MCX Wireshark dissector
 
 * Author: Iñigo Ruiz Relloso
@@ -7,12 +7,9 @@ MCX Wireshark dissector
 * Copyright (c) 2018, Nemergent Initiative http://nemergent.com
 
 This MCX dissector is intended to provide supported protocol analyzers with a
-better understanding of the (MCPTT, MCVideo, MCData) protocols designed by 3GPP.
+better understanding of the MCVideo protocol designed by 3GPP.
 
-This work was made to be conformant to 3GPP TS 24.380 version 13.3.0 Release 13.
-
-In June 2018 MCVideo Release 14 features were added according to 3GPP TS 24.581 version 14.4.0.
-In July 2018 Several changes were made to accommodate future MC-Services like MCData and better integration of MCVideo.
+This work was made to be conformant to 3GPP TS 24.581 V18.5.0 Release 18.
 
 The MCX dissector by Nemergent Initiative is under the GPLv3 license, please
 refer to the LICENSE.txt file for further information.
@@ -23,7 +20,7 @@ contact us at http://nemergent.com.
 
 ### Currently tested/supported protocol analyzers:
 
-* Wireshark (v2.2.1 or later)
+* Wireshark (v4.6.0 or later)
 * Tshark
 
 Installation / Use with Wireshark
@@ -39,12 +36,12 @@ through `Help > About > Folders > Personal Configuration`.
 To install it in Windows, execute the included `install.ps1` PowerShell script, which does the same procedure as the linux script.
 
 In order to install it manually, just copy all the `.lua` files into the folder Wireshark denominates as "Personal Config Folder" + '/plugins'
-, and update `mcptt.lua` and `mcvideo.lua` files accordingly. (On line 30)
+, and `mcvideo.lua` files accordingly. (On line 30)
 
 ## Upgrade
 
 To upgrade current MCX Dissector installation, just re-run `install.sh`/`install.ps1` or overwrite all of the `.lua` files in your installation
-folder, and do not forget to update again the paths in `mcptt.lua` and `mcvideo.lua` files (Line 30).
+folder, and do not forget to update again the paths in `mcvideo.lua` files (Line 30).
 
 
 ## RTCP dissection troubleshooting
@@ -68,8 +65,7 @@ Use the following switch at the command line:
 
     tshark -r PCAPFILE -d udp.port==PORT,rtcp
 
-Specifying the used port for the MCPTT or any other filter that is suitable
-for you.
+Specifying the used port or any other filter that is suitable for you.
 
 ### MCVideo specific tips
 
